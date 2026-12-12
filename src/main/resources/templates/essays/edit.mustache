@@ -1,0 +1,46 @@
+{{>layouts/header}}
+{{#essay}}
+    <form class="container" action="/essays/update" method="post" style="max-width: 720px">
+
+        <input name="id" type="hidden" value="{{id}}">
+
+        <div class="mb-3">
+            <label class="form-label">Title</label>
+            <input type="text" class="form-control" name="title" value="{{title}}">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Topic</label>
+            <input type="text" class="form-control" name="topic" value="{{topic}}">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Question (54번 문제)</label>
+            <textarea class="form-control" name="question" rows="5" maxlength="2000">{{question}}</textarea>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Essay (내 답안)</label>
+            <textarea class="form-control" id="content" name="content" rows="14" maxlength="4000">{{content}}</textarea>
+            <div class="form-text">Characters (spaces count, line breaks don't): <span id="count" class="fw-bold">0</span> / 600~700</div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Submit</button>
+        <a href="/essays/{{id}}" class="btn btn-secondary">Back</a>
+    </form>
+{{/essay}}
+
+<script>
+    // 글자 수 세기 (띄어쓰기 포함, 줄바꿈 제외)
+    var box = document.getElementById('content');
+    var out = document.getElementById('count');
+    function countChars() {
+        var n = box.value.replace(/[\r\n]/g, '').length;
+        out.textContent = n;
+        out.className = 'fw-bold ' + ((n >= 600 && n <= 700) ? 'text-success' : 'text-danger');
+    }
+    box.addEventListener('input', countChars);
+    countChars();
+</script>
+
+{{>layouts/footer}}

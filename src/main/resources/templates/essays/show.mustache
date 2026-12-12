@@ -1,0 +1,133 @@
+{{>layouts/header}}
+
+<div class="container" style="max-width: 720px">
+    <h1 class="h4 mb-0">{{essay.title}}</h1>
+    <p class="text-muted">{{essay.topic}}</p>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <h2 class="h6">Question (54번)</h2>
+            <div style="white-space: pre-line">{{essay.question}}</div>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h2 class="h6 mb-0">
+                    Essay
+                    {{#essay.inRange}}<span class="badge text-bg-success ms-1">{{essay.charCount}} chars ✓</span>{{/essay.inRange}}
+                    {{^essay.inRange}}<span class="badge text-bg-warning ms-1">{{essay.charCount}} chars (600~700)</span>{{/essay.inRange}}
+                </h2>
+                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="speakEssay()">🔊 Read essay</button>
+            </div>
+            <div id="essay" style="white-space: pre-line; font-size: 1.1rem; line-height: 1.9">{{essay.content}}</div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+        <h2 class="h5 mb-0">Vocabulary / Expressions</h2>
+        <input type="text" id="wordFilter" class="form-control form-control-sm" style="max-width: 220px;" placeholder="Filter word or type..." onkeyup="filterWords()">
+    </div>
+
+    <div class="table-responsive border rounded mb-3" style="max-height: 360px; overflow-y: auto;">
+        <table class="table table-hover align-middle mb-0" id="vocabTable">
+            <thead class="table-light sticky-top">
+            <tr>
+                <th scope="col">No</th>
+                <th scope="col">Korean = Meaning</th>
+                <th scope="col">Type</th>
+                <th scope="col"></th>
+            </tr>
+            </thead>
+            <tbody>
+            {{#wordList}}
+                <tr>
+                    <th>{{-index}}</th>
+                    <td><span class="fw-bold">{{korean}}</span> = {{meaning}}</td>
+                    <td><span class="badge text-bg-light">{{partOfSpeech}}</span></td>
+                    <td class="text-end text-nowrap">
+                        <a href="/words/{{id}}/delete" class="btn btn-sm btn-outline-danger">✕</a>
+                    </td>
+                </tr>
+            {{/wordList}}
+            </tbody>
+        </table>
+    </div>
+    {{^hasWords}}
+        <p class="text-muted">No words yet. Add some below.</p>
+    {{/hasWords}}
+
+    <form action="/words/create" method="post" class="row g-2 mb-3">
+        <input type="hidden" name="essayId" value="{{essay.id}}">
+        <div class="col-12 col-md-3">
+            <input type="text" class="form-control" name="korean" placeholder="">
+        </div>
+        <div class="col-12 col-md-3">
+            <select class="form-select" name="partOfSpeech">
+                <option>Noun</option>
+                <option>Verb</option>
+                <option>Adjective</option>
+                <option>Adverb</option>
+                <option>Connector</option>
+                <option>Grammar</option>
+                <option>Other</option>
+            </select>
+        </div>
+        <div class="col-12 col-md-4">
+            <input type="text" class="form-control" name="meaning" placeholder="">
+        </div>
+        <div class="col-12 col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Add</button>
+        </div>
+    </form>
+
+    <form action="/words/bulk" method="post" class="card card-body mb-4">
+        <input type="hidden" name="essayId" value="{{essay.id}}">
+        <label class="form-label">Add many words </label>
+        <textarea class="form-control mb-2" name="bulk" rows="5" placeholder=""></textarea>
+        <div class="d-flex gap-2">
+            <select class="form-select w-auto" name="partOfSpeech">
+                <option>Noun</option>
+                <option>Verb</option>
+                <option>Adjective</option>
+                <option>Adverb</option>
+                <option>Connector</option>
+                <option>Grammar</option>
+                <option>Other</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Add all</button>
+        </div>
+    </form>
+
+    <a href="/essays/{{essay.id}}/edit" class="btn btn-primary">Edit</a>
+    <a href="/essays/{{essay.id}}/delete" class="btn btn-danger">Delete</a>
+    <a href="/essays">Go to Essay List</a>
+</div>
+
+<script>
+    function speak(text) {
+        if (!('speechSynthesis' in window)) {
+            alert('This browser does not support speech.');
+            return;
+        }
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = 'ko-KR';
+        u.rate = 0.9;
+        window.speechSynthesis.speak(u);
+    }
+    function speakEssay() {
+        speak(document.getElementById('essay').innerText);
+    }
+    function filterWords() {
+        var query = document.getElementById('wordFilter').value.toLowerCase().trim();
+        var rows = document.querySelectorAll('#vocabTable tbody tr');
+        rows.forEach(function(row) {
+            var text = row.innerText.toLowerCase();
+            row.style.display = text.indexOf(query) !== -1 ? '' : 'none';
+        });
+    }
+</script>
+
+{{>layouts/footer}}

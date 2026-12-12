@@ -1,0 +1,48 @@
+### 작문 목록
+GET http://localhost:8083/api/essays
+
+### 작문 1개
+GET http://localhost:8083/api/essays/1
+
+### 작문 추가
+POST http://localhost:8083/api/essays
+Content-Type: application/json
+
+{
+  "title": "환경 보호",
+  "topic": "환경",
+  "question": "다음을 참고하여 '환경 보호'에 대한 글을 쓰십시오. (600~700자)",
+  "content": "여기에 답안을 쓴다."
+}
+
+### 작문 수정 (id 가 같아야 함)
+PATCH http://localhost:8083/api/essays/1
+Content-Type: application/json
+
+{
+  "id": 1,
+  "title": "인공지능 기술의 발전",
+  "topic": "과학기술",
+  "question": "수정한 문제",
+  "content": "수정한 답안"
+}
+
+### 작문 삭제
+DELETE http://localhost:8083/api/essays/3
+
+### 작문 1 의 단어
+GET http://localhost:8083/api/essays/1/words
+
+### 단어 추가
+POST http://localhost:8083/api/words
+Content-Type: application/json
+
+{
+  "essayId": 1,
+  "korean": "간과하다",
+  "partOfSpeech": "Verb",
+  "meaning": "လျစ်လျူရှုသည်"
+}
+
+### 단어 삭제
+DELETE http://localhost:8083/api/words/1
